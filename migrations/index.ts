@@ -1,8 +1,18 @@
 import type { DatabaseSync } from "node:sqlite";
 import { _001Initial } from "./001_initial.js";
+import { _002BotModes } from "./002_bot_modes.js";
+import { _003UserTagGambleCooldown } from "./003_user_tag_gamble_cooldown.js";
+import { _004TelegramUsers } from "./004_telegram_users.js";
+import { _005ChatLanguage } from "./005_chat_language.js";
 import type { Migration } from "./types.js";
 
-const migrations: Migration[] = [_001Initial];
+const migrations: Migration[] = [
+  _001Initial,
+  _002BotModes,
+  _003UserTagGambleCooldown,
+  _004TelegramUsers,
+  _005ChatLanguage,
+];
 
 export function migrateAll(db: DatabaseSync): void {
   createMigrationsTable(db);
@@ -23,11 +33,14 @@ export function migrateAll(db: DatabaseSync): void {
       );
       migration.migrate(db);
       db.exec("commit");
+      console.log(`Migration #${i + 1} completed successfully.`);
     } catch (e) {
       db.exec("rollback");
       throw e;
     }
   }
+
+  console.log("All migrations completed successfully.");
 }
 
 function createMigrationsTable(db: DatabaseSync): void {
